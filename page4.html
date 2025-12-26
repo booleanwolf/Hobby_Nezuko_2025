@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD love</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        #main {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #image-corner {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        #image-corner img {
+            width: 200px;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        #image-corner img:hover {
+            transform: scale(1.05);
+        }
+
+        #wrap {
+            text-align: center;
+            padding-top: 60px;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #text {
+            position: relative;
+            z-index: 10;
+            margin: 40px auto;
+            max-width: 600px;
+        }
+
+        #code {
+            display: none;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .say {
+            display: block;
+            font-size: 20px;
+            color: #333;
+            margin: 15px 0;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        #clock-box {
+            position: relative;
+            z-index: 10;
+            margin: 30px auto;
+            font-size: 24px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 30px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        #nextBtn {
+            position: relative;
+            z-index: 10;
+            padding: 15px 40px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        #nextBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .sparkle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+            box-shadow: 0 0 6px #fff;
+        }
+
+        @media (max-width: 768px) {
+            #image-corner img {
+                width: 120px;
+            }
+            
+            .say {
+                font-size: 16px;
+            }
+            
+            #clock-box {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="main">
+        <div id="image-corner">
+            <img src="images/a3.png" alt="Cherished Moment" onerror="this.style.display='none'">
+        </div>
+
+        <div id="wrap">
+            <canvas id="canvas"></canvas>
+            
+            <div id="text">
+                <div id="code">
+                    <span class="say" style="animation-delay: 0.5s">You're amazing ✨</span>
+                    <span class="say" style="animation-delay: 1s">Keep shining bright 🌟</span>
+                    <span class="say" style="animation-delay: 1.5s">The world is better with you in it 🌸</span>
+                    <span class="say" style="animation-delay: 2s">Here's to making more memories 💫</span>
+                    <span class="say" style="animation-delay: 2.5s">You deserve all the happiness 🎁</span>
+                    <span class="say" style="animation-delay: 3s">Stay awesome, always 💝</span>
+                </div>
+            </div>
+
+            <!-- <div id="clock-box">
+                <span id="clock">577 days 0 hours 0 minutes 0 seconds</span>
+            </div> -->
+
+            <button id="nextBtn" onclick="window.location.href='page5.html'">
+                Next →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Heart class - floating upward
+        class Heart {
+            constructor() {
+                this.reset();
+                this.y = canvas.height + Math.random() * 200;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 20;
+                this.speed = 0.5 + Math.random() * 1.5;
+                this.amplitude = 10 + Math.random() * 20;
+                this.frequency = 0.02 + Math.random() * 0.03;
+                this.size = 20 + Math.random() * 30;
+                this.offset = Math.random() * 100;
+                this.opacity = 0.6 + Math.random() * 0.4;
+                
+                // Different shades of pink/red
+                const colors = [
+                    'rgba(255, 105, 180, ',
+                    'rgba(255, 20, 147, ',
+                    'rgba(255, 182, 193, ',
+                    'rgba(255, 192, 203, ',
+                    'rgba(219, 112, 147, '
+                ];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.x += Math.sin(this.y * this.frequency + this.offset) * 0.3;
+
+                if (this.y < -50) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color + this.opacity + ')';
+                
+                // Draw heart shape
+                const x = this.x;
+                const y = this.y;
+                const size = this.size;
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y + size / 4);
+                ctx.bezierCurveTo(x, y, x - size / 2, y - size / 2, x - size / 2, y + size / 4);
+                ctx.bezierCurveTo(x - size / 2, y + size / 2, x, y + size, x, y + size);
+                ctx.bezierCurveTo(x, y + size, x + size / 2, y + size / 2, x + size / 2, y + size / 4);
+                ctx.bezierCurveTo(x + size / 2, y - size / 2, x, y, x, y + size / 4);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+
+        // Bubble class - floating randomly
+        class Bubble {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 20;
+                this.speed = 0.3 + Math.random() * 0.8;
+                this.radius = 5 + Math.random() * 15;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = 0.02 + Math.random() * 0.03;
+                this.opacity = 0.3 + Math.random() * 0.4;
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.wobble += this.wobbleSpeed;
+                this.x += Math.sin(this.wobble) * 0.5;
+
+                if (this.y < -20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                
+                // Draw bubble
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Add highlight
+                ctx.beginPath();
+                ctx.arc(this.x - this.radius / 3, this.y - this.radius / 3, this.radius / 4, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+
+        // Create hearts and bubbles
+        const hearts = [];
+        const bubbles = [];
+        
+        for (let i = 0; i < 25; i++) {
+            hearts.push(new Heart());
+        }
+        
+        for (let i = 0; i < 30; i++) {
+            bubbles.push(new Bubble());
+        }
+
+        // Create sparkles on mouse move
+        let sparkleTimeout;
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.7) {
+                createSparkle(e.clientX, e.clientY);
+            }
+        });
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            document.body.appendChild(sparkle);
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 20 + Math.random() * 30;
+            const duration = 500 + Math.random() * 500;
+
+            sparkle.animate([
+                { transform: 'translate(0, 0) scale(0)', opacity: 1 },
+                { transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(1)`, opacity: 0 }
+            ], {
+                duration: duration,
+                easing: 'ease-out'
+            });
+
+            setTimeout(() => sparkle.remove(), duration);
+        }
+
+        // Animation loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            bubbles.forEach(bubble => {
+                bubble.update();
+                bubble.draw();
+            });
+
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+            
+            requestAnimationFrame(animate);
+        }
+
+        // Start animation after short delay
+        setTimeout(() => {
+            document.getElementById('code').style.display = 'block';
+            animate();
+        }, 500);
+
+        // Update clock
+        function updateClock() {
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 577);
+            
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - startDate;
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('clock').textContent = 
+                    `${days} days ${hours} hours ${minutes} minutes ${seconds} seconds`;
+            }, 1000);
+        }
+
+        updateClock();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
